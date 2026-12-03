@@ -42,21 +42,58 @@ std::array<glm::vec3, 8> JellyPhysics::frameCorners() const {
 }
 
 void JellyPhysics::buildSprings() {
-    // Neighbours within one small cell (Rys. 1): edges (1 non-zero offset) and face diagonals (2 non-zero offsets)
     springs.clear();
-    for (int pass = 1; pass <= 2; ++pass) {
-        for (int i = 0; i < N; ++i) for (int j = 0; j < N; ++j) for (int k = 0; k < N; ++k)
-            for (int di = -1; di <= 1; ++di) for (int dj = -1; dj <= 1; ++dj) for (int dk = -1; dk <= 1; ++dk) {
-                if ((di != 0) + (dj != 0) + (dk != 0) != pass) continue;
-                // take each pair once: offset must be lexicographically positive
-                if (di < 0 || (di == 0 && (dj < 0 || (dj == 0 && dk < 0)))) continue;
-                int ni = i + di, nj = j + dj, nk = k + dk;
-                if (ni >= N || nj < 0 || nj >= N || nk < 0 || nk >= N) continue;
-                float l0 = a / (N - 1) * std::sqrt(float(pass));
-                springs.push_back({ idx(i, j, k), idx(ni, nj, nk), l0 });
+
+    const float spacing = a / (N - 1);
+
+    const float edgeL0 = spacing;
+    const float diagL0 = spacing * std::sqrt(2.0f);
+
+    std::vector<JellyPhysics::Spring> diagonals;
+
+    for (int i = 0; i < N; ++i) {
+        for (int j = 0; j < N; ++j) {
+            for (int k = 0; k < N; ++k) {
+
+                // Loop over all neighbour offsets
+                for (int di = -1; di <= 1; ++di) {
+                    for (int dj = -1; dj <= 1; ++dj) {
+                        for (int dk = -1; dk <= 1; ++dk) {
+                            int nonZero = (di != 0) + (dj != 0) + (dk != 0);
+
+                            // skip self and longest diagonal
+                            if (nonZero == 0 || nonZero == 3) {
+                                continue;
+                            }
+
+                            // Take each pair once
+                            if (di < 0 || (di == 0 && (dj < 0 || (dj == 0 && dk < 0)))) continue;
+
+                            // Neighbour coordinates
+                            const int ni = i + di;
+                            const int nj = j + dj;
+                            const int nk = k + dk;
+
+                            // Skip neighbours outside the grid (ni >= 0 is guaranteed since di >= 0)
+                            if (ni >= N || nj < 0 || nj >= N || nk < 0 || nk >= N) continue;
+
+                            // Create the spring in the matching list
+                            const int p1 = idx(i, j, k);
+                            const int p2 = idx(ni, nj, nk);
+                            if (nonZero == 1) {
+                                springs.push_back({ p1, p2, edgeL0 });
+                            } else {
+                                diagonals.push_back({ p1, p2, diagL0 });
+                            }
+                        }
+                    }
+                }
             }
-        if (pass == 1) edgeSpringCount = static_cast<int>(springs.size());
+        }
     }
+
+    edgeSpringCount = static_cast<int>(springs.size());
+    springs.insert(springs.end(), diagonals.begin(), diagonals.end());
 }
 
 void JellyPhysics::reset() {
