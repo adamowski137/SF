@@ -13,10 +13,31 @@ glm::vec3 JellyPhysics::restPoint(int i, int j, int k) const {
     return framePos + frameRot * local;
 }
 
+int JellyPhysics::idx(int i, int j, int k) {
+    return (i * N + j) * N + k;
+}
+
+glm::ivec3 JellyPhysics::cornerCoords(int n) {
+    return (N - 1) * glm::ivec3((n >> 2) & 1, (n >> 1) & 1, n & 1);
+}
+
+// Maps corner number n (0..7) to the flat index of the control point at that cube corner.
+// Bits of n select the corner: bit 2 -> x (i), bit 1 -> y (j), bit 0 -> z (k);
+// a set bit means the far side (N - 1), a cleared bit means 0.
+// Example :
+//   n = 5 = 0b101 -> (i, j, k) = (3, 0, 3) -> idx = (3 * 4 + 0) * 4 + 3 = 51
+//   n = 0 -> (0, 0, 0) -> 0,   n = 7 -> (3, 3, 3) -> 63
+int JellyPhysics::cornerIndex(int n) {
+    glm::ivec3 c = cornerCoords(n);
+    return idx(c.x, c.y, c.z);
+}
+
 std::array<glm::vec3, 8> JellyPhysics::frameCorners() const {
     std::array<glm::vec3, 8> c;
-    for (int n = 0; n < 8; ++n)
-        c[n] = restPoint((N - 1) * ((n >> 2) & 1), (N - 1) * ((n >> 1) & 1), (N - 1) * (n & 1));
+    for (int n = 0; n < 8; ++n) {
+        glm::ivec3 g = cornerCoords(n);
+        c[n] = restPoint(g.x, g.y, g.z);
+    }
     return c;
 }
 

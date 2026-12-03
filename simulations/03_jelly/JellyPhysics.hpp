@@ -4,8 +4,6 @@
 #include <array>
 #include <vector>
 
-// 4x4x4 mass-spring system (Bezier cube control points) attached to a rigid,
-// user-controlled frame and bounded by an axis-aligned box.
 class JellyPhysics {
 public:
     static constexpr int N = 4;              // control points per edge
@@ -14,7 +12,6 @@ public:
 
     struct Spring { int i, j; float l0; };   // l0 = rest length
 
-    // --- Parameters (Krok 1.3, Krok 4) ---
     float m = 1.0f;            // mass of a single control point
     float c1 = 50.0f;          // stiffness of springs between masses
     float k = 0.5f;            // viscous damping
@@ -47,9 +44,10 @@ public:
     void step();
     void update(float realDt);
 
-    static int idx(int i, int j, int k) { return (i * N + j) * N + k; }
+    static int idx(int i, int j, int k);
     // Index of the control point at frame corner n (bits of n = corner in x, y, z)
-    static int cornerIndex(int n) { return idx((N - 1) * ((n >> 2) & 1), (N - 1) * ((n >> 1) & 1), (N - 1) * (n & 1)); }
+    static int cornerIndex(int n);
+    static glm::ivec3 cornerCoords(int n); // (i, j, k) of frame corner n
 
     glm::vec3 restPoint(int i, int j, int k) const; // equilibrium position of P_ijk in the frame
     std::array<glm::vec3, 8> frameCorners() const;
