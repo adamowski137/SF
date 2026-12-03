@@ -20,8 +20,7 @@ void JellySimUI::renderUI(Window& window) {
 
     ImGui::Begin("JellySimControlPanel", nullptr, windowFlags);
 
-    ImGui::TextColored(ImVec4(1.0f, 0.82f, 0.2f, 1.0f), "LAB 3: DYNAMICZNE DEFORMACJE (ZELEK)");
-    ImGui::TextDisabled("64 masy + ramka sterujaca + kostka Beziera");
+    ImGui::TextColored(ImVec4(1.0f, 0.82f, 0.2f, 1.0f), "LAB 3: ZELEK");
     ImGui::Separator();
 
     renderSimulationControls();
@@ -91,7 +90,7 @@ void JellySimUI::renderSimulationControls() {
 
 void JellySimUI::renderVisualizationTab() {
     ImGui::Spacing();
-    ImGui::TextColored(ImVec4(0.4f, 0.85f, 1.0f, 1.0f), "1. WYSWIETLANIE NA ZYCZENIE (Krok 1.1)");
+    ImGui::TextColored(ImVec4(0.4f, 0.85f, 1.0f, 1.0f), "1. WYSWIETLANIE NA ZYCZENIE");
 
     ImGui::Checkbox("Punkty kontrolne (masy)", &visual.showPoints);
     ImGui::Checkbox("Sprezyny krotkie", &visual.showShortSprings);
@@ -101,17 +100,11 @@ void JellySimUI::renderVisualizationTab() {
     ImGui::Checkbox("Prostopadloscian ograniczajacy", &visual.showBox);
     ImGui::Checkbox("Kostka Beziera (zelek)", &visual.showJelly);
     ImGui::Checkbox("Zdeformowana bryla", &visual.showObject);
-
-    ImGui::Spacing();
-    ImGui::Separator();
-    ImGui::TextColored(ImVec4(0.4f, 0.85f, 1.0f, 1.0f), "2. INTERAKCJA ZE SCENA (Krok 1.2)");
-    ImGui::BulletText("PPM: obrot sceny, Shift+PPM: przesuwanie, kolko: skalowanie");
-    ImGui::BulletText("LPM: przesuwanie ramki, Ctrl+LPM: obrot ramki");
 }
 
 void JellySimUI::renderPhysicsParametersTab() {
     ImGui::Spacing();
-    ImGui::TextColored(ImVec4(0.4f, 0.85f, 1.0f, 1.0f), "PARAMETRY UKLADU (Krok 1.3)");
+    ImGui::TextColored(ImVec4(0.4f, 0.85f, 1.0f, 1.0f), "PARAMETRY UKLADU");
 
     ImGui::SliderFloat("Masa punktu m", &physics.m, 0.01f, 100.0f, "%.2f", ImGuiSliderFlags_Logarithmic);
     ImGui::SliderFloat("Sprezystosc c1", &physics.c1, 0.01f, 100.0f, "%.2f", ImGuiSliderFlags_Logarithmic);
@@ -121,13 +114,12 @@ void JellySimUI::renderPhysicsParametersTab() {
 
     ImGui::Spacing();
     ImGui::Separator();
-    ImGui::TextColored(ImVec4(0.4f, 0.85f, 1.0f, 1.0f), "KOLIZJE (Krok 4)");
+    ImGui::TextColored(ImVec4(0.4f, 0.85f, 1.0f, 1.0f), "KOLIZJE");
     ImGui::SliderFloat("Wsp. odbicia mu", &physics.mu, 0.0f, 1.0f, "%.2f");
-    ImGui::TextDisabled("Model: v po odbiciu = (-mu*vx, vy, vz)");
 
     ImGui::Spacing();
     ImGui::Separator();
-    ImGui::TextColored(ImVec4(0.4f, 0.85f, 1.0f, 1.0f), "RAMKA STERUJACA (Krok 3)");
+    ImGui::TextColored(ImVec4(0.4f, 0.85f, 1.0f, 1.0f), "RAMKA STERUJACA");
     ImGui::DragFloat3("Pozycja ramki", &physics.framePos.x, 0.01f);
 
     glm::vec3 euler = glm::degrees(glm::eulerAngles(physics.frameRot));
