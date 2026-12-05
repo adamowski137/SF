@@ -2,7 +2,6 @@
 #include "core/MeshGenerator.hpp"
 
 namespace {
-    // Cubic Bernstein basis B_i(t) and its derivative B_i'(t)
     void bernstein(float t, float B[4], float dB[4]) {
         float s = 1.0f - t;
         B[0] = s * s * s;
@@ -63,6 +62,7 @@ JellyMeshGenerator::MeshData JellyMeshGenerator::GetTorusInUnitCube(float r, flo
 }
 
 std::vector<float> JellyMeshGenerator::Deform(const std::array<glm::vec3, JellyPhysics::COUNT>& P, const std::vector<float>& rest) {
+    // rest zawiera pozycje współrzędne kostki jednostkowej (0..1)^3 i odpowiadające im normalne
     std::vector<float> out(rest.size());
     float Bu[4], Bv[4], Bw[4], dBu[4], dBv[4], dBw[4];
 
@@ -71,23 +71,25 @@ std::vector<float> JellyMeshGenerator::Deform(const std::array<glm::vec3, JellyP
         bernstein(rest[o + 1], Bv, dBv);
         bernstein(rest[o + 2], Bw, dBw);
 
-        // F and its partial derivatives (columns of the Jacobian J = [Fu Fv Fw])
+        // Wartość i pochodne cząstkowe do obliczenia normalnej
         glm::vec3 F(0.0f), Fu(0.0f), Fv(0.0f), Fw(0.0f);
         for (int i = 0; i < 4; ++i)
             for (int j = 0; j < 4; ++j)
                 for (int k = 0; k < 4; ++k) {
+                    // pozycja punktu kontrolnego w siatce 4x4x4
                     const glm::vec3& p = P[JellyPhysics::idx(i, j, k)];
                     F  += p * (Bu[i]  * Bv[j]  * Bw[k]);
                     Fu += p * (dBu[i] * Bv[j]  * Bw[k]);
                     Fv += p * (Bu[i]  * dBv[j] * Bw[k]);
                     Fw += p * (Bu[i]  * Bv[j]  * dBw[k]);
                 }
-
-        // Normals from the Bernstein definition: n' ~ J^-T n = cofactor(J) n / det(J)
-        // (left unnormalized - the phong shader normalizes)
+        
+        // normalna = (Fu x Fv) * n.x + (Fv x Fw) * n.y + (Fw x Fu) * n.z
+        // n = (0, 0, 1) lub (0, 0, -1) lub (0, 1, 0)...
         glm::vec3 n(rest[o + 3], rest[o + 4], rest[o + 5]);
         glm::vec3 N = glm::cross(Fv, Fw) * n.x + glm::cross(Fw, Fu) * n.y + glm::cross(Fu, Fv) * n.z;
 
+        // out = [pozycja, normalna]
         out[o + 0] = F.x; out[o + 1] = F.y; out[o + 2] = F.z;
         out[o + 3] = N.x; out[o + 4] = N.y; out[o + 5] = N.z;
     }
