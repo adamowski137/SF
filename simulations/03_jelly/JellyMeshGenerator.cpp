@@ -52,7 +52,7 @@ JellyMeshGenerator::MeshData JellyMeshGenerator::GetUnitCubeSurface(int div) {
 JellyMeshGenerator::MeshData JellyMeshGenerator::GetTorusInUnitCube(float r, float R, int div_r, int div_R) {
     auto [vertices, indices] = MeshGenerator::GetTorusVerticies(r, R, div_r, div_R);
 
-    // Uniform scale + shift into [0,1]^3 with a small margin (normals unchanged)
+    // przeskalowanie żeby torus mieścił się w kostce jednostkowej [0,1]^3 (z małym marginesem 0.05)
     float s = 0.45f / (R + r);
     for (size_t o = 0; o < vertices.size(); o += 6)
         for (int c = 0; c < 3; ++c)
