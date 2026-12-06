@@ -13,7 +13,7 @@ void JellySimUI::renderUI(Window& window) {
         ImGuiWindowFlags_NoResize |
         ImGuiWindowFlags_NoCollapse;
 
-    // Anchor the panel to the right edge of the actual display (pivot = panel's top-right corner)
+    // Przypnij panel do prawej krawędzi rzeczywistego ekranu (pivot = prawy górny narożnik panelu)
     const ImVec2 display = ImGui::GetIO().DisplaySize;
     ImGui::SetNextWindowPos(ImVec2(display.x, 0.0f), ImGuiCond_Always, ImVec2(1.0f, 0.0f));
     ImGui::SetNextWindowSize(ImVec2(static_cast<float>(window.getUiWidth()), display.y));
@@ -43,7 +43,7 @@ void JellySimUI::renderUI(Window& window) {
 void JellySimUI::renderSimulationControls() {
     ImGui::Spacing();
 
-    // Play / Pause / Step / Reset / Disturb buttons
+    // Przyciski Play / Pause / Step / Reset / Disturb
     if (physics.isRunning) {
         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.7f, 0.2f, 0.2f, 1.0f));
         if (ImGui::Button("Pauza [Space]", ImVec2(110, 28))) {
@@ -81,7 +81,7 @@ void JellySimUI::renderSimulationControls() {
     ImGui::SameLine();
     ImGui::Text("t: %.2f s | FPS: %.0f", physics.t, ImGui::GetIO().Framerate);
 
-    // Speed multiplier and physics dt
+    // Mnożnik prędkości i dt fizyki
     ImGui::SliderFloat("Predkosc symulacji", &physics.simTimeSpeed, 0.1f, 4.0f, "%.1fx");
     ImGui::SliderFloat("Krok calkowania dt", &physics.delta, 0.0001f, 0.005f, "%.4f s");
 

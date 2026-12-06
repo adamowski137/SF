@@ -9,39 +9,39 @@ std::shared_ptr<Mesh> MeshGenerator::gridMesh = nullptr;
 
 std::shared_ptr<Mesh> MeshGenerator::GetCubeMesh()
 {
-	// Each face: 4 vertices with position (3) + normal (3) = 6 floats per vertex
+	// Każda ściana: 4 wierzchołki z pozycją (3) + normalną (3) = 6 floatów na wierzchołek
 	std::vector<float> vertices = {
-		// Front face (z = +0.5, normal 0,0,1)
+		// Przednia ściana (z = +0.5, normalna 0,0,1)
 		-0.5f, -0.5f,  0.5f,  0.f, 0.f, 1.f,
 		 0.5f, -0.5f,  0.5f,  0.f, 0.f, 1.f,
 		 0.5f,  0.5f,  0.5f,  0.f, 0.f, 1.f,
 		-0.5f,  0.5f,  0.5f,  0.f, 0.f, 1.f,
 
-		// Back face (z = -0.5, normal 0,0,-1)
+		// Tylna ściana (z = -0.5, normalna 0,0,-1)
 		 0.5f, -0.5f, -0.5f,  0.f, 0.f, -1.f,
 		-0.5f, -0.5f, -0.5f,  0.f, 0.f, -1.f,
 		-0.5f,  0.5f, -0.5f,  0.f, 0.f, -1.f,
 		 0.5f,  0.5f, -0.5f,  0.f, 0.f, -1.f,
 
-		// Top face (y = +0.5, normal 0,1,0)
+		// Górna ściana (y = +0.5, normalna 0,1,0)
 		-0.5f,  0.5f,  0.5f,  0.f, 1.f, 0.f,
 		 0.5f,  0.5f,  0.5f,  0.f, 1.f, 0.f,
 		 0.5f,  0.5f, -0.5f,  0.f, 1.f, 0.f,
 		-0.5f,  0.5f, -0.5f,  0.f, 1.f, 0.f,
 
-		// Bottom face (y = -0.5, normal 0,-1,0)
+		// Dolna ściana (y = -0.5, normalna 0,-1,0)
 		-0.5f, -0.5f, -0.5f,  0.f, -1.f, 0.f,
 		 0.5f, -0.5f, -0.5f,  0.f, -1.f, 0.f,
 		 0.5f, -0.5f,  0.5f,  0.f, -1.f, 0.f,
 		-0.5f, -0.5f,  0.5f,  0.f, -1.f, 0.f,
 
-		// Right face (x = +0.5, normal 1,0,0)
+		// Prawa ściana (x = +0.5, normalna 1,0,0)
 		 0.5f, -0.5f,  0.5f,  1.f, 0.f, 0.f,
 		 0.5f, -0.5f, -0.5f,  1.f, 0.f, 0.f,
 		 0.5f,  0.5f, -0.5f,  1.f, 0.f, 0.f,
 		 0.5f,  0.5f,  0.5f,  1.f, 0.f, 0.f,
 
-		// Left face (x = -0.5, normal -1,0,0)
+		// Lewa ściana (x = -0.5, normalna -1,0,0)
 		-0.5f, -0.5f, -0.5f, -1.f, 0.f, 0.f,
 		-0.5f, -0.5f,  0.5f, -1.f, 0.f, 0.f,
 		-0.5f,  0.5f,  0.5f, -1.f, 0.f, 0.f,
@@ -78,7 +78,7 @@ std::shared_ptr<Mesh> MeshGenerator::GetSphereMesh()
 			float x = cosf(theta) * sinf(phi);
 			float y = sinf(theta) * sinf(phi);
 			float z = cosf(phi);
-			// position + normal (sphere normal = position on unit sphere)
+			// pozycja + normalna (normalna sfery = pozycja na sferze jednostkowej)
 			vertices.push_back(x); vertices.push_back(y); vertices.push_back(z);
 			vertices.push_back(x); vertices.push_back(y); vertices.push_back(z);
 		}
@@ -274,7 +274,7 @@ namespace {
 			}
 		}
 
-		// Top cap
+		// Górna podstawa
 		int top_center_index = (int)(vertices.size() / 6);
 		vertices.push_back(0.0f); vertices.push_back(half_h); vertices.push_back(0.0f);
 		vertices.push_back(0.0f); vertices.push_back(1.0f); vertices.push_back(0.0f);
@@ -289,7 +289,7 @@ namespace {
 			indices.push_back(top_center_index + j + 1);
 		}
 
-		// Bottom cap
+		// Dolna podstawa
 		int bottom_center_index = (int)(vertices.size() / 6);
 		vertices.push_back(0.0f); vertices.push_back(-half_h); vertices.push_back(0.0f);
 		vertices.push_back(0.0f); vertices.push_back(-1.0f); vertices.push_back(0.0f);

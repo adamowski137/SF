@@ -33,47 +33,47 @@ namespace {
 }
 
 std::shared_ptr<Mesh> CubeMeshGenerator::GetCornerCubeMesh() {
-    // 6 faces * 4 vertices = 24 vertices
-    // Position (3) + Normal (3) = 6 floats per vertex
+    // 6 ścian * 4 wierzchołki = 24 wierzchołki
+    // Pozycja (3) + normalna (3) = 6 floatów na wierzchołek
     std::vector<float> vertices = {
-        // Front face (Z = 1, normal 0,0,1)
+        // Przednia ściana (Z = 1, normalna 0,0,1)
         0.0f, 0.0f, 1.0f,   0.0f, 0.0f, 1.0f,
         1.0f, 0.0f, 1.0f,   0.0f, 0.0f, 1.0f,
         1.0f, 1.0f, 1.0f,   0.0f, 0.0f, 1.0f,
         0.0f, 1.0f, 1.0f,   0.0f, 0.0f, 1.0f,
 
-        // Back face (Z = 0, normal 0,0,-1)
+        // Tylna ściana (Z = 0, normalna 0,0,-1)
         1.0f, 0.0f, 0.0f,   0.0f, 0.0f, -1.0f,
         0.0f, 0.0f, 0.0f,   0.0f, 0.0f, -1.0f,
         0.0f, 1.0f, 0.0f,   0.0f, 0.0f, -1.0f,
         1.0f, 1.0f, 0.0f,   0.0f, 0.0f, -1.0f,
 
-        // Top face (Y = 1, normal 0,1,0)
+        // Górna ściana (Y = 1, normalna 0,1,0)
         0.0f, 1.0f, 1.0f,   0.0f, 1.0f, 0.0f,
         1.0f, 1.0f, 1.0f,   0.0f, 1.0f, 0.0f,
         1.0f, 1.0f, 0.0f,   0.0f, 1.0f, 0.0f,
         0.0f, 1.0f, 0.0f,   0.0f, 1.0f, 0.0f,
 
-        // Bottom face (Y = 0, normal 0,-1,0)
+        // Dolna ściana (Y = 0, normalna 0,-1,0)
         0.0f, 0.0f, 0.0f,   0.0f, -1.0f, 0.0f,
         1.0f, 0.0f, 0.0f,   0.0f, -1.0f, 0.0f,
         1.0f, 0.0f, 1.0f,   0.0f, -1.0f, 0.0f,
         0.0f, 0.0f, 1.0f,   0.0f, -1.0f, 0.0f,
 
-        // Right face (X = 1, normal 1,0,0)
+        // Prawa ściana (X = 1, normalna 1,0,0)
         1.0f, 0.0f, 1.0f,   1.0f, 0.0f, 0.0f,
         1.0f, 0.0f, 0.0f,   1.0f, 0.0f, 0.0f,
         1.0f, 1.0f, 0.0f,   1.0f, 0.0f, 0.0f,
         1.0f, 1.0f, 1.0f,   1.0f, 0.0f, 0.0f,
 
-        // Left face (X = 0, normal -1,0,0)
+        // Lewa ściana (X = 0, normalna -1,0,0)
         0.0f, 0.0f, 0.0f,   -1.0f, 0.0f, 0.0f,
         0.0f, 0.0f, 1.0f,   -1.0f, 0.0f, 0.0f,
         0.0f, 1.0f, 1.0f,   -1.0f, 0.0f, 0.0f,
         0.0f, 1.0f, 0.0f,   -1.0f, 0.0f, 0.0f,
     };
 
-    // Rotate the [0,1]^3 cube so its main diagonal (1,1,1) lies along the local +Y axis (0, sqrt(3), 0)
+    // Obróć sześcian [0,1]^3 tak, aby jego główna przekątna (1,1,1) leżała wzdłuż lokalnej osi +Y (0, sqrt(3), 0)
     glm::quat rotToY = rotationBetweenVectors(glm::vec3(1.0f, 1.0f, 1.0f), glm::vec3(0.0f, 1.0f, 0.0f));
     glm::mat3 R = glm::mat3_cast(rotToY);
     for (size_t i = 0; i < vertices.size(); i += 6) {
@@ -110,10 +110,10 @@ std::shared_ptr<Mesh> CubeMeshGenerator::GetPlaneMesh(float size) {
         -h, 0.0f,  h,   0.0f, 1.0f, 0.0f,
     };
 
-    // Double-sided rendering indices
+    // Indeksy do renderowania dwustronnego
     std::vector<unsigned> indices = {
-        0, 1, 2,  0, 2, 3, // top side
-        0, 2, 1,  0, 3, 2  // bottom side
+        0, 1, 2,  0, 2, 3, // strona górna
+        0, 2, 1,  0, 3, 2  // strona dolna
     };
 
     return Mesh::createMesh(vertices, indices, { {3, GL_FLOAT}, {3, GL_FLOAT} });
@@ -147,7 +147,7 @@ std::shared_ptr<Mesh> CubeMeshGenerator::GetConeMesh(float r, float h, int div_c
     std::vector<float> vertices;
     std::vector<unsigned> indices;
 
-    // Side vertices: apex + ring
+    // Wierzchołki boczne: wierzchołek stożka + pierścień
     int apex_idx = 0;
     vertices.push_back(0.0f); vertices.push_back(h); vertices.push_back(0.0f);
     vertices.push_back(0.0f); vertices.push_back(1.0f); vertices.push_back(0.0f);
@@ -168,7 +168,7 @@ std::shared_ptr<Mesh> CubeMeshGenerator::GetConeMesh(float r, float h, int div_c
         indices.push_back(i + 1);
     }
 
-    // Base cap
+    // Podstawa
     int base_center_idx = static_cast<int>(vertices.size() / 6);
     vertices.push_back(0.0f); vertices.push_back(0.0f); vertices.push_back(0.0f);
     vertices.push_back(0.0f); vertices.push_back(-1.0f); vertices.push_back(0.0f);
@@ -252,7 +252,7 @@ glm::mat4 CubeMeshGenerator::ComputeConeTransform(const glm::vec3& tipPos, const
     glm::vec3 normDir = dir / dirLen;
     glm::quat rot = rotationBetweenVectors(glm::vec3(0.0f, 1.0f, 0.0f), normDir);
 
-    // Tip is at tipPos, base is at tipPos - normDir * length
+    // Czubek jest w tipPos, podstawa w tipPos - normDir * length
     glm::vec3 base = tipPos - normDir * length;
 
     glm::mat4 model = glm::translate(glm::mat4(1.0f), base) *

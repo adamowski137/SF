@@ -14,13 +14,13 @@ struct CubeVisualSettings {
     bool showPerpendicularPlane = true;
     bool showMarkers = true;
 
-    glm::vec4 cubeColor{ 0.95f, 0.55f, 0.15f, 0.90f };      // warm amber
-    glm::vec4 diagonalColor{ 1.00f, 0.88f, 0.05f, 1.0f };   // bright gold
-    glm::vec4 trajectoryColor{ 0.00f, 0.85f, 1.00f, 1.0f }; // cyan
-    glm::vec4 gravityColor{ 0.20f, 0.90f, 0.35f, 1.0f };    // green
-    glm::vec4 planeColor{ 0.24f, 0.28f, 0.35f, 0.60f };     // semi-transparent floor grid
-    glm::vec4 pivotColor{ 0.95f, 0.20f, 0.20f, 1.0f };     // red pivot anchor
-    glm::vec4 tipColor{ 1.00f, 0.85f, 0.10f, 1.0f };       // gold tip marker
+    glm::vec4 cubeColor{ 0.95f, 0.55f, 0.15f, 0.90f };      // ciepły bursztynowy
+    glm::vec4 diagonalColor{ 1.00f, 0.88f, 0.05f, 1.0f };   // jasnozłoty
+    glm::vec4 trajectoryColor{ 0.00f, 0.85f, 1.00f, 1.0f }; // cyjan
+    glm::vec4 gravityColor{ 0.20f, 0.90f, 0.35f, 1.0f };    // zielony
+    glm::vec4 planeColor{ 0.24f, 0.28f, 0.35f, 0.60f };     // półprzezroczysta siatka podłogi
+    glm::vec4 pivotColor{ 0.95f, 0.20f, 0.20f, 1.0f };     // czerwony punkt podparcia
+    glm::vec4 tipColor{ 1.00f, 0.85f, 0.10f, 1.0f };       // złoty znacznik czubka
 
     glm::vec3 lightPos{ 5.0f, 10.0f, 7.0f };
     float diagonalRadius = 0.022f;

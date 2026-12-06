@@ -50,7 +50,7 @@ void CubeSimUI::renderUI(Window& window) {
 void CubeSimUI::renderSimulationControls() {
     ImGui::Spacing();
 
-    // Play / Pause / Step / Reset buttons
+    // Przyciski Play / Pause / Step / Reset
     if (physics.isRunning) {
         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.7f, 0.2f, 0.2f, 1.0f));
         if (ImGui::Button("Pauza [Space]", ImVec2(110, 28))) {
@@ -81,11 +81,11 @@ void CubeSimUI::renderSimulationControls() {
     ImGui::SameLine();
     ImGui::Text("t: %.2f s | FPS: %.0f", physics.t, ImGui::GetIO().Framerate);
 
-    // Speed multiplier and physics dt
+    // Mnożnik prędkości i dt fizyki
     ImGui::SliderFloat("Predkosc symulacji", &physics.simTimeSpeed, 0.1f, 4.0f, "%.1fx");
     ImGui::SliderFloat("Krok calkowania dt", &physics.delta, 0.0002f, 0.005f, "%.4f s");
 
-    // Presets
+    // Ustawienia predefiniowane
     const char* presets[] = {
         "1. Precesja regularna (baczek symetryczny)",
         "4. Wahadlo fizyczne (brak wirowania)",
@@ -149,7 +149,7 @@ void CubeSimUI::renderPhysicsParametersTab() {
     ImGui::Spacing();
     ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.3f, 1.0f), "TENSOR BEZWLADNOSCI I WZGLEDEM NAROZA:");
 
-    // Display 3x3 inertia tensor matrix
+    // Wyświetlenie macierzy tensora bezwładności 3x3
     const glm::mat3& matI = physics.I;
     ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0.12f, 0.14f, 0.18f, 1.0f));
     ImGui::BeginChild("InertiaMatrix", ImVec2(0, 95), true);

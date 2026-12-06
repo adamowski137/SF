@@ -22,7 +22,7 @@ target_link_libraries(sim_01
         core_lib
 )
 
-# Copy shaders to output directory so renderer can load them relative to exe
+# Skopiuj shadery do katalogu wyjściowego, aby renderer mógł je wczytać względem pliku exe
 add_custom_command(
     TARGET sim_01 PRE_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory

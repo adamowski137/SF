@@ -26,11 +26,11 @@ struct SimPoint {
     float x = 0.0f;
     float v = 0.0f;
     float a = 0.0f;
-    float f = 0.0f;    // spring force: c * (w - x)
-    float g = 0.0f;    // damping force: -k * v
-    float h = 0.0f;    // external force: h(t)
-    float w = 0.0f;    // displacement of free end: w(t)
-    float xe = 0.0f;   // exact analytical position
+    float f = 0.0f;    // siła sprężystości: c * (w - x)
+    float g = 0.0f;    // siła tłumienia: -k * v
+    float h = 0.0f;    // siła zewnętrzna: h(t)
+    float w = 0.0f;    // przemieszczenie wolnego końca: w(t)
+    float xe = 0.0f;   // dokładna pozycja analityczna
     float err = 0.0f;  // xs - xe
 };
 
@@ -43,8 +43,8 @@ public:
     float v0 = 0.0f;
     float delta = 0.01f;
 
-    SignalFunction wFunc; // w(t) - displacement of free end
-    SignalFunction hFunc; // h(t) - external direct force
+    SignalFunction wFunc; // w(t) - przemieszczenie wolnego końca
+    SignalFunction hFunc; // h(t) - bezpośrednia siła zewnętrzna
 
     bool isRunning = true;
     float simTimeSpeed = 1.0f;
@@ -54,16 +54,16 @@ public:
     float x = 0.0f;
     float v = 0.0f;
     float a = 0.0f;
-    float f = 0.0f;    // spring force: c * (w - x)
-    float g = 0.0f;    // damping force: -k * v
-    float h = 0.0f;    // external force: h(t)
-    float w = 0.0f;    // displacement of free end: w(t)
+    float f = 0.0f;    // siła sprężystości: c * (w - x)
+    float g = 0.0f;    // siła tłumienia: -k * v
+    float h = 0.0f;    // siła zewnętrzna: h(t)
+    float w = 0.0f;    // przemieszczenie wolnego końca: w(t)
     float xe = 0.0f;
     float err = 0.0f;
 
     std::vector<SimPoint> history;
 
-    // Analytical exact comparison
+    // Porównanie z dokładnym rozwiązaniem analitycznym
     float maxAbsoluteError = 0.0f;
 
 public:
@@ -73,7 +73,7 @@ public:
     void step();
     void update(float realDt);
 
-    // Exact analytical solution evaluator
+    // Obliczanie dokładnego rozwiązania analitycznego
     float computeExactSolution(float tQuery) const;
 
 private:

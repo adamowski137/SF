@@ -11,19 +11,19 @@
 class JellySimApp : public App {
 private:
     JellyPhysics physics;
-    JellySimUI* jellyUI = nullptr; // non-owning view of App::ui
+    JellySimUI* jellyUI = nullptr; // nieposiadający wskaźnik na App::ui
 
-    // Rest geometry in C = [0,1]^3, deformed every frame
+    // Geometria spoczynkowa w C = [0,1]^3, deformowana w każdej klatce
     JellyMeshGenerator::MeshData jellyData, objectData;
 
-    // Meshes
+    // Siatki
     std::shared_ptr<Mesh> jellyMesh, objectMesh, sphereMesh;
     std::shared_ptr<Mesh> boxMesh, boxWallsMesh, frameMesh, edgeSpringMesh, diagSpringMesh;
     std::vector<unsigned> frameIdx, edgeSpringIdx, diagSpringIdx;
 
     double lastFrameTime = 0.0;
-    const float frameMoveSpeed = 0.0013f; // world units per pixel (scaled by camera distance)
-    const float frameRotSpeed = 0.01f;    // radians per pixel
+    const float frameMoveSpeed = 0.0013f; // jednostki świata na piksel (skalowane odległością kamery)
+    const float frameRotSpeed = 0.01f;    // radiany na piksel
 
 public:
     JellySimApp(int width, int height, int ui_width = 580);

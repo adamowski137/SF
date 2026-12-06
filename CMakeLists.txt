@@ -17,7 +17,7 @@ endif()
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# --- 1. ADD THIRD-PARTY SUBMODULES ---
+# --- 1. DODAJ ZEWNĘTRZNE PODMODUŁY ---
 set(GLFW_BUILD_DOCS OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(GLFW_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
@@ -25,10 +25,10 @@ add_subdirectory(third_party/glfw)
 add_subdirectory(third_party/glm)
 add_subdirectory(third_party/glew)
 
-# --- 2. ADD CORE LIBRARY SUBDIRECTORY ---
+# --- 2. DODAJ PODKATALOG BIBLIOTEKI CORE ---
 add_subdirectory(core)
 
-# --- 4. ADD SIMULATION APPLICATIONS ---
+# --- 4. DODAJ APLIKACJE SYMULACJI ---
 add_subdirectory(simulations/01_spring)
 add_subdirectory(simulations/02_cube)
 add_subdirectory(simulations/03_jelly)

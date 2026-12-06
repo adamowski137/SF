@@ -10,7 +10,7 @@ JellyPhysics::JellyPhysics()
 
 glm::vec3 JellyPhysics::restPoint(int i, int j, int k) const
 {
-    // P_ijk = a * (i/3, j/3, k/3), shifted so the cube is centered in the frame
+    // P_ijk = a * (i/3, j/3, k/3), przesunięte tak, aby sześcian był wyśrodkowany w ramce
     glm::vec3 local = a * (glm::vec3(i, j, k) / float(N - 1) - 0.5f);
     return framePos + frameRot * local;
 }
@@ -25,10 +25,10 @@ glm::ivec3 JellyPhysics::cornerCoords(int n)
     return (N - 1) * glm::ivec3((n >> 2) & 1, (n >> 1) & 1, n & 1);
 }
 
-// Maps corner number n (0..7) to the flat index of the control point at that cube corner.
-// Bits of n select the corner: bit 2 -> x (i), bit 1 -> y (j), bit 0 -> z (k);
-// a set bit means the far side (N - 1), a cleared bit means 0.
-// Example :
+// Odwzorowuje numer narożnika n (0..7) na indeks punktu kontrolnego w tym narożniku sześcianu.
+// Bity n wybierają narożnik: bit 2 -> x (i), bit 1 -> y (j), bit 0 -> z (k);
+// ustawiony bit oznacza dalszą stronę (N - 1), wyzerowany bit oznacza 0.
+// Przykład:
 //   n = 5 = 0b101 -> (i, j, k) = (3, 0, 3) -> idx = (3 * 4 + 0) * 4 + 3 = 51
 //   n = 0 -> (0, 0, 0) -> 0,   n = 7 -> (3, 3, 3) -> 63
 int JellyPhysics::cornerIndex(int n)
@@ -59,14 +59,14 @@ void JellyPhysics::buildSprings()
 
     std::vector<JellyPhysics::Spring> diagonals;
 
+    // dla każdego punktu
     for (int i = 0; i < N; ++i)
     {
         for (int j = 0; j < N; ++j)
         {
             for (int k = 0; k < N; ++k)
             {
-
-                // Loop over all neighbour offsets
+                // Pętla po wszystkich przesunięciach sąsiadów
                 for (int di = -1; di <= 1; ++di)
                 {
                     for (int dj = -1; dj <= 1; ++dj)
@@ -75,26 +75,26 @@ void JellyPhysics::buildSprings()
                         {
                             int nonZero = (di != 0) + (dj != 0) + (dk != 0);
 
-                            // skip self and longest diagonal
+                            // pomiń samego siebie i najdłuższą przekątną
                             if (nonZero == 0 || nonZero == 3)
                             {
                                 continue;
                             }
 
-                            // Take each pair once
+                            // Każdą parę bierzemy tylko raz
                             if (di < 0 || (di == 0 && (dj < 0 || (dj == 0 && dk < 0))))
                                 continue;
 
-                            // Neighbour coordinates
+                            // Współrzędne sąsiada
                             const int ni = i + di;
                             const int nj = j + dj;
                             const int nk = k + dk;
 
-                            // Skip neighbours outside the grid (ni >= 0 is guaranteed since di >= 0)
+                            // Pomiń sąsiadów spoza siatki (ni >= 0 jest zagwarantowane, bo di >= 0)
                             if (ni >= N || nj < 0 || nj >= N || nk < 0 || nk >= N)
                                 continue;
 
-                            // Create the spring in the matching list
+                            // Utwórz sprężynę w odpowiedniej liście
                             const int p1 = idx(i, j, k);
                             const int p2 = idx(ni, nj, nk);
                             if (nonZero == 1)
@@ -140,59 +140,57 @@ void JellyPhysics::disturb()
 
 void JellyPhysics::step()
 {
-    // Force accumulator, one entry per mass point
     std::array<glm::vec3, COUNT> f;
-    f.fill(glm::vec3(0.0f)); // start each step with zero force
+    f.fill(glm::vec3(0.0f));
 
-    // Mass-mass springs: f = -k * l' - c1 * l, acting along the spring (l = |P1 - P2| - l0)
+    // Sprężyny masa-masa: f = -k * l' - c1 * l, działająca wzdłuż sprężyny (l = |P1 - P2| - l0)
     for (const auto &s : springs)
     {
-        glm::vec3 d = p[s.i] - p[s.j]; // vector from j to i
-        float len = glm::length(d);    // current spring length
+        glm::vec3 d = p[s.i] - p[s.j]; // wektor od j do i
+        float len = glm::length(d);    // aktualna długość sprężyny
         if (len < 1e-6f)
-            continue; // direction undefined, skip
-        glm::vec3 dir = d / len;       // unit spring axis
-        float l = len - s.l0;          // elongation (+ stretched, - compressed)
-        float ldot = glm::dot(v[s.i] - v[s.j], dir); // rate of elongation
+            continue; // kierunek nieokreślony, pomiń
+        glm::vec3 dir = d / len;       // jednostkowa oś sprężyny
+        float l = len - s.l0;          // wydłużenie (+ rozciągnięta, - ściśnięta)
+        float ldot = glm::dot(v[s.i] - v[s.j], dir); // szybkość wydłużania
         glm::vec3 F = (-k * ldot - c1 * l) * dir;
         f[s.i] += F;
         f[s.j] -= F;
     }
 
-    // Corner-frame springs: rest length 0, stiffness c2
-    auto corners = frameCorners(); // world-space frame corner targets
+    // Sprężyny narożnik-ramka: długość spoczynkowa 0, sztywność c2
+    auto corners = frameCorners(); // docelowe narożniki ramki w przestrzeni świata
     for (int n = 0; n < 8; ++n)
     {
-        int i = cornerIndex(n);           // jelly corner point
-        glm::vec3 d = p[i] - corners[n];  // offset from frame corner
-        float len = glm::length(d);       // = elongation (l0 = 0)
+        int i = cornerIndex(n);           // narożny punkt galaretki
+        glm::vec3 d = p[i] - corners[n];  // przesunięcie względem narożnika ramki
+        float len = glm::length(d);       // = wydłużenie (l0 = 0)
         if (len < 1e-6f)
-            continue; // already at target
-        glm::vec3 dir = d / len;          // unit axis toward point
-        // Damp velocity along axis, pull back toward the frame
+            continue; // już w punkcie docelowym
+        glm::vec3 dir = d / len;          // jednostkowa oś w stronę punktu
+        // Tłum prędkość wzdłuż osi, przyciągaj z powrotem do ramki
         f[i] += (-k * glm::dot(v[i], dir) - c2 * len) * dir;
     }
 
-    // Semi-implicit Euler, then resolve collisions with the bounding box
     for (int i = 0; i < COUNT; ++i)
     {
-        v[i] += (f[i] / m) * delta; // velocity first (a = F / m)
-        p[i] += v[i] * delta;       // then position with new velocity
-        collide(p[i], v[i]);        // keep point inside the box
+        v[i] += (f[i] / m) * delta;
+        p[i] += v[i] * delta;
+        collide(p[i], v[i]);        // utrzymaj punkt wewnątrz pudełka
     }
 
-    t += delta; // advance simulation time
+    t += delta;
 }
 
 void JellyPhysics::collide(glm::vec3 &pos, glm::vec3 &vel) const
 {
-    // Chosen model: v_after = (-mu * vx, vy, vz) - only the normal component is damped (mu = 0 sticks to the wall).
+    // Wybrany model: v_after = (-mu * vx, vy, vz) - tłumiona jest tylko składowa normalna (mu = 0 przykleja do ściany).
     for (int ax = 0; ax < 3; ++ax) // x, y, z
     {
-        // Repeat while outside the box on this axis (capped at 16)
+        // Powtarzaj, dopóki punkt jest poza pudełkiem na tej osi (maksymalnie 16 razy)
         for (int it = 0; it < 16 && std::abs(pos[ax]) > boxHalf[ax]; ++it)
         {
-            // Pick the wall that was crossed, mirror the overshoot and reverse velocity
+            // Wybierz przekroczoną ścianę, odbij nadmiar przesunięcia i odwróć prędkość
             float wall = pos[ax] > 0.0f ? boxHalf[ax] : -boxHalf[ax];
             pos[ax] = wall - mu * (pos[ax] - wall);
             vel[ax] = -mu * vel[ax]; 

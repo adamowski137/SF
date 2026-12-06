@@ -6,50 +6,50 @@
 
 class JellyPhysics {
 public:
-    static constexpr int N = 4;              // control points per edge
-    static constexpr int COUNT = N * N * N;  // 64 masses
-    static constexpr float a = 1.0f;         // cube edge length
+    static constexpr int N = 4;              // punkty kontrolne na krawędź
+    static constexpr int COUNT = N * N * N;  // 64 masy
+    static constexpr float a = 1.0f;         // długość krawędzi sześcianu
 
-    struct Spring { int i, j; float l0; };   // l0 = rest length
+    struct Spring { int i, j; float l0; };   // l0 = długość spoczynkowa
 
-    float m = 1.0f;            // mass of a single control point
-    float c1 = 50.0f;          // stiffness of springs between masses
-    float k = 0.5f;            // viscous damping
-    float c2 = 20.0f;          // stiffness of corner <-> frame springs
-    float disturbance = 3.0f;  // max magnitude of random initial velocities
-    float mu = 0.5f;           // restitution: |v_n| after = mu * |v_n| before
-    const glm::vec3 boxHalf{ 2.0f, 1.5f, 2.0f }; // bounding box half-extents (centered at origin)
+    float m = 1.0f;            // masa pojedynczego punktu kontrolnego
+    float c1 = 50.0f;          // sztywność sprężyn między masami
+    float k = 0.5f;            // tłumienie lepkie
+    float c2 = 20.0f;          // sztywność sprężyn narożnik <-> ramka
+    float disturbance = 3.0f;  // maksymalna wartość losowych prędkości początkowych
+    float mu = 0.5f;           // współczynnik odbicia: |v_n| po = mu * |v_n| przed
+    const glm::vec3 boxHalf{ 2.0f, 1.5f, 2.0f }; // połowy wymiarów pudełka ograniczającego (wyśrodkowanego w początku układu)
 
-    // --- Control frame (rigid cube of edge a) ---
+    // --- Ramka sterująca (sztywny sześcian o krawędzi a) ---
     glm::vec3 framePos{ 0.0f };
     glm::quat frameRot{ 1.0f, 0.0f, 0.0f, 0.0f };
 
-    // --- State ---
-    std::array<glm::vec3, COUNT> p{}, v{};  // positions and velocities
-    std::vector<Spring> springs;           // edge springs first, then face diagonals
+    // --- Stan ---
+    std::array<glm::vec3, COUNT> p{}, v{};  // pozycje i prędkości
+    std::vector<Spring> springs;           // najpierw sprężyny krawędziowe, potem przekątne ścian
     int edgeSpringCount = 0;
     float t = 0.0f;
 
-    // Simulation runtime controls
+    // Sterowanie przebiegiem symulacji
     bool isRunning = true;
     float simTimeSpeed = 1.0f;
-    float delta = 0.001f; // integration step (s)
+    float delta = 0.001f; // krok całkowania (s)
     int maxSubStepsPerFrame = 200;
 
 public:
     JellyPhysics();
 
-    void reset();     // equilibrium state, frame back to origin
-    void disturb();   // add random velocities to all masses
+    void reset();     // stan równowagi, ramka wraca do początku układu
+    void disturb();   // dodaj losowe prędkości wszystkim masom
     void step();
     void update(float realDt);
 
     static int idx(int i, int j, int k);
-    // Index of the control point at frame corner n (bits of n = corner in x, y, z)
+    // Indeks punktu kontrolnego w narożniku ramki n (bity n = narożnik w x, y, z)
     static int cornerIndex(int n);
-    static glm::ivec3 cornerCoords(int n); // (i, j, k) of frame corner n
+    static glm::ivec3 cornerCoords(int n); // (i, j, k) narożnika ramki n
 
-    glm::vec3 restPoint(int i, int j, int k) const; // equilibrium position of P_ijk in the frame
+    glm::vec3 restPoint(int i, int j, int k) const; // położenie równowagi P_ijk w ramce
     std::array<glm::vec3, 8> frameCorners() const;
 
 private:

@@ -9,9 +9,9 @@
 class CubeSimApp : public App {
 private:
     CubePhysics physics;
-    CubeSimUI* cubeUI = nullptr; // non-owning view of App::ui
+    CubeSimUI* cubeUI = nullptr; // nieposiadający wskaźnik na App::ui
 
-    // Meshes
+    // Siatki
     std::shared_ptr<Mesh> cornerCubeMesh;
     std::shared_ptr<Mesh> gridMesh;
     std::shared_ptr<Mesh> cylinderMesh;

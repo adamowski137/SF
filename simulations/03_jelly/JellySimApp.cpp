@@ -15,14 +15,14 @@ JellySimApp::JellySimApp(int width, int height, int ui_width)
 }
 
 void JellySimApp::init() {
-    // Sync with the real framebuffer size (the OS may shrink the window at creation, without a resize callback)
+    // Synchronizacja z rzeczywistym rozmiarem framebuffera (system może zmniejszyć okno przy tworzeniu, bez wywołania callbacku zmiany rozmiaru)
     int fbWidth, fbHeight;
     glfwGetFramebufferSize(window.getNativeWindow(), &fbWidth, &fbHeight);
     window.handleWindowResize(fbWidth, fbHeight);
 
-    glClearColor(0.96f, 0.94f, 0.88f, 1.0f); // light cream background
+    glClearColor(0.96f, 0.94f, 0.88f, 1.0f); // jasnokremowe tło
 
-    // Blending for translucent surfaces (ImGui backend restores this state after its own rendering)
+    // Blending dla półprzezroczystych powierzchni (backend ImGui przywraca ten stan po własnym renderowaniu)
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
@@ -32,7 +32,7 @@ void JellySimApp::init() {
     objectMesh = Mesh::createMesh(objectData.vertices, objectData.indices, { {3, GL_FLOAT}, {3, GL_FLOAT} });
     sphereMesh = MeshGenerator::GetSphereMesh();
 
-    // Static bounding box wireframe
+    // Statyczna siatka krawędzi pudełka ograniczającego
     std::array<glm::vec3, 8> box;
     for (int n = 0; n < 8; ++n)
         box[n] = physics.boxHalf * glm::vec3((n >> 2) & 1 ? 1 : -1, (n >> 1) & 1 ? 1 : -1, n & 1 ? 1 : -1);
@@ -40,7 +40,7 @@ void JellySimApp::init() {
     auto walls = JellyMeshGenerator::GetUnitCubeSurface(1);
     boxWallsMesh = Mesh::createMesh(walls.vertices, walls.indices, { {3, GL_FLOAT}, {3, GL_FLOAT} });
 
-    // Frame: 8 frame corners (0..7) + 8 cube corners (8..15); 12 frame edges + 8 corner connections
+    // Ramka: 8 narożników ramki (0..7) + 8 narożników sześcianu (8..15); 12 krawędzi ramki + 8 połączeń narożników
     frameIdx = JellyMeshGenerator::GetCubeEdgeIndices();
     for (unsigned n = 0; n < 8; ++n)
         frameIdx.insert(frameIdx.end(), { n, 8 + n });
@@ -87,7 +87,7 @@ void JellySimApp::updateMeshes() {
     }
     frameMesh->updateMesh(JellyMeshGenerator::Flatten(frameVerts.data(), frameVerts.size()), frameIdx);
 
-    // Bezier deformation is done on the CPU, only for visible surfaces
+    // Deformacja Béziera jest wykonywana na CPU, tylko dla widocznych powierzchni
     if (vis.showJelly)
         jellyMesh->updateMesh(JellyMeshGenerator::Deform(physics.p, jellyData.vertices), jellyData.indices);
     if (vis.showObject)
@@ -95,12 +95,12 @@ void JellySimApp::updateMeshes() {
 }
 
 void JellySimApp::processInput() {
-    App::processInput(); // scene: RMB rotate, Shift+RMB pan, scroll zoom
+    App::processInput(); // scena: PPM obrót, Shift+PPM przesuwanie, kółko przybliżanie
 
     if (inputHandler.isPressed(ImGuiKey_Space, false))
         physics.isRunning = !physics.isRunning;
 
-    // Control frame: LMB drag moves it in the view plane, Ctrl+LMB drag rotates it
+    // Ramka sterująca: przeciąganie LPM przesuwa ją w płaszczyźnie widoku, przeciąganie Ctrl+LPM ją obraca
     if (inputHandler.isPressed(ImGuiKey_MouseLeft, true)) {
         auto [dx, dy] = inputHandler.getMouseMove();
         glm::vec3 right = camera.getRightVector();
@@ -123,10 +123,10 @@ void JellySimApp::renderScene() {
     renderer->setLighting(vis.lightPos, camera.getPosition());
 
     if (vis.showBox) {
-        // Transparent box: only the far walls are shaded. The negative scale mirrors the unit cube onto the box,
-        // turning normals inward and reversing winding, so back-face culling keeps exactly the far walls.
+        // Przezroczyste pudełko: cieniowane są tylko dalsze ściany. Ujemna skala odbija kostkę jednostkową na pudełko,
+        // obracając normalne do wewnątrz i odwracając kolejność wierzchołków, więc back-face culling zostawia dokładnie dalsze ściany.
         glm::mat4 walls = glm::scale(I, -2.0f * physics.boxHalf) * glm::translate(I, glm::vec3(-0.5f));
-        glDepthMask(GL_FALSE); // walls never hide anything drawn after them
+        glDepthMask(GL_FALSE); // ściany nigdy nie zasłaniają niczego rysowanego po nich
         renderer->drawMeshPhong(boxWallsMesh, walls, vis.boxWallColor);
         glDepthMask(GL_TRUE);
         renderer->drawLines(boxMesh, I, vis.boxColor, 1.5f);
@@ -145,7 +145,7 @@ void JellySimApp::renderScene() {
     if (vis.showObject)
         renderer->drawMeshPhong(objectMesh, I, vis.objectColor);
 
-    // Drawn last - translucent
+    // Rysowane na końcu - półprzezroczyste
     if (vis.showJelly)
         renderer->drawMeshPhong(jellyMesh, I, vis.jellyColor);
 }

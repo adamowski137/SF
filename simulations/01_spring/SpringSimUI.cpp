@@ -26,7 +26,7 @@ SpringSimUI::SpringSimUI(int width, SpringPhysics& phys, VisualSettings& vis)
 
     trajectoryPlot.addSeries("Phase curve (x, xt)", IM_COL32(255, 75, 75, 255), 2.0f);
 
-    // Initialize error plot series
+    // Inicjalizacja serii wykresu błędu
     errorPlot.addSeries("xs(t) Simulated", IM_COL32(0, 210, 255, 255), 2.0f);
     errorPlot.addSeries("xe(t) Exact analytical", IM_COL32(255, 220, 50, 255), 2.0f);
     errorPlot.addSeries("xs(t) - xe(t) Error", IM_COL32(255, 75, 75, 255), 2.0f);

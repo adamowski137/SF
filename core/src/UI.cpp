@@ -45,7 +45,7 @@ void UI::endImGuiFrame()
 
 void UI::renderUI(Window& window)
 {
-	// Default base implementation: empty or simple info
+	// Domyślna implementacja bazowa: pusta lub proste informacje
 	const ImGuiWindowFlags windowFlags = ImGuiWindowFlags_NoMove |
 		ImGuiWindowFlags_NoTitleBar |
 		ImGuiWindowFlags_NoResize |

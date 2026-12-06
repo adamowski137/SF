@@ -32,7 +32,7 @@ float SignalFunction::evaluate(float t, float m, float c, float k) const {
                 float a_opt = -1.0f;
                 return (std::abs(c) > 1e-6f) ? (x_opt + (k / c) * v_opt + (m / c) * a_opt) : x_opt;
             } else {
-                return 1.0f; // Hold at x(T) = 1
+                return 1.0f; // Utrzymuj x(T) = 1
             }
         }
 
@@ -110,7 +110,7 @@ void SpringPhysics::recordPoint() {
 float SpringPhysics::computeExactSolution(float tQuery) const {
     if (m <= 1e-6f || c <= 0.0f) return 0.0f;
 
-    // For constant/zero excitation w = const, h = 0:
+    // Dla stałego/zerowego wymuszenia w = const, h = 0:
     float w0 = (wFunc.type == FunctionType::Constant) ? wFunc.amplitude : 0.0f;
     float y0 = x0 - w0;
     float v_init = v0;
@@ -120,7 +120,7 @@ float SpringPhysics::computeExactSolution(float tQuery) const {
     float disc = beta * beta - omega0 * omega0;
 
     if (disc < -1e-7f) {
-        // Underdamped
+        // Tłumienie podkrytyczne
         float omega_d = std::sqrt(omega0 * omega0 - beta * beta);
         float C1 = y0;
         float C2 = (v_init + beta * y0) / omega_d;
@@ -128,14 +128,14 @@ float SpringPhysics::computeExactSolution(float tQuery) const {
         return w0 + expTerm * (C1 * std::cos(omega_d * tQuery) + C2 * std::sin(omega_d * tQuery));
     }
     else if (std::abs(disc) <= 1e-7f) {
-        // Critically damped
+        // Tłumienie krytyczne
         float C1 = y0;
         float C2 = v_init + beta * y0;
         float expTerm = std::exp(-beta * tQuery);
         return w0 + expTerm * (C1 + C2 * tQuery);
     }
     else {
-        // Overdamped
+        // Tłumienie nadkrytyczne
         float gamma = std::sqrt(disc);
         float r1 = -beta + gamma;
         float r2 = -beta - gamma;

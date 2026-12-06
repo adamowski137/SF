@@ -78,7 +78,7 @@ void App::render()
 
 void App::renderScene()
 {
-	// Base implementation does nothing
+	// Bazowa implementacja nic nie robi
 }
 
 void App::processInput()

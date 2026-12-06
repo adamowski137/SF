@@ -14,7 +14,7 @@ public:
 	Window(int width, int height, int ui_width = 300, const char* title = "SF Scene");
 	~Window();
 
-	// Prevent copying
+	// Zablokuj kopiowanie
 	Window(const Window&) = delete;
 	Window& operator=(const Window&) = delete;
 

@@ -20,7 +20,7 @@ public:
 	void startImGuiFrame();
 	void endImGuiFrame();
 
-	// Pure virtual or customizable method for derived project UIs
+	// Metoda czysto wirtualna lub konfigurowalna dla UI projektów pochodnych
 	virtual void renderUI(Window& window);
 
 	static void renderSepAndSpace();

@@ -12,14 +12,14 @@ struct JellyVisualSettings {
     bool showJelly = true;
     bool showObject = true;
 
-    glm::vec4 pointColor{ 0.95f, 0.25f, 0.25f, 1.0f };       // red masses
-    glm::vec4 shortSpringColor{ 0.25f, 0.25f, 0.30f, 1.0f }; // dark slate (contrast on cream background)
-    glm::vec4 longSpringColor{ 0.50f, 0.50f, 0.58f, 1.0f };  // mid grey
-    glm::vec4 frameColor{ 0.00f, 0.55f, 0.75f, 1.0f };       // teal
-    glm::vec4 boxColor{ 0.55f, 0.50f, 0.42f, 1.0f };         // warm grey wireframe
-    glm::vec4 boxWallColor{ 1.00f, 0.96f, 0.86f, 0.35f };    // transparent cream walls
-    glm::vec4 jellyColor{ 0.35f, 0.85f, 0.35f, 0.55f };      // translucent green
-    glm::vec4 objectColor{ 0.95f, 0.55f, 0.15f, 1.0f };      // warm amber
+    glm::vec4 pointColor{ 0.95f, 0.25f, 0.25f, 1.0f };       // czerwone masy
+    glm::vec4 shortSpringColor{ 0.25f, 0.25f, 0.30f, 1.0f }; // ciemny łupkowy (kontrast na kremowym tle)
+    glm::vec4 longSpringColor{ 0.50f, 0.50f, 0.58f, 1.0f };  // średnioszary
+    glm::vec4 frameColor{ 0.00f, 0.55f, 0.75f, 1.0f };       // morski
+    glm::vec4 boxColor{ 0.55f, 0.50f, 0.42f, 1.0f };         // ciepłoszara siatka krawędzi
+    glm::vec4 boxWallColor{ 1.00f, 0.96f, 0.86f, 0.35f };    // przezroczyste kremowe ściany
+    glm::vec4 jellyColor{ 0.35f, 0.85f, 0.35f, 0.55f };      // półprzezroczysty zielony
+    glm::vec4 objectColor{ 0.95f, 0.55f, 0.15f, 1.0f };      // ciepły bursztynowy
 
     glm::vec3 lightPos{ 5.0f, 10.0f, 7.0f };
     float pointRadius = 0.03f;

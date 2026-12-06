@@ -3,7 +3,7 @@
 #include <vector>
 #include "core/Mesh.hpp"
 
-// Default spring configuration parameters
+// Domyślne parametry konfiguracji sprężyny
 #define DEFAULT_SPRING_COIL_RADIUS        0.35f
 #define DEFAULT_SPRING_WIRE_RADIUS        0.04f
 #define DEFAULT_SPRING_NUM_COILS          10
@@ -12,7 +12,7 @@
 #define DEFAULT_SPRING_REST_LENGTH        4.0f
 #define DEFAULT_SPRING_MOUNT_Y            2.5f
 
-// Geometry calculation defines
+// Definicje do obliczeń geometrii
 #define CUBE_HALF_EXTENT_FACTOR           0.5f
 
 class SpringMeshGenerator {

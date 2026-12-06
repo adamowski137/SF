@@ -19,7 +19,7 @@ JellyMeshGenerator::MeshData JellyMeshGenerator::GetUnitCubeSurface(int div) {
     MeshData data;
     for (int ax = 0; ax < 3; ++ax) {
         for (int side = 0; side < 2; ++side) {
-            // Tangent axes ordered so that cross(t1, t2) points outward (cyclic order for +, swapped for -)
+            // Osie styczne uporządkowane tak, aby cross(t1, t2) wskazywał na zewnątrz (kolejność cykliczna dla +, zamieniona dla -)
             int t1 = (ax + (side ? 1 : 2)) % 3;
             int t2 = (ax + (side ? 2 : 1)) % 3;
             glm::vec3 n(0.0f);
@@ -100,7 +100,7 @@ std::vector<unsigned> JellyMeshGenerator::GetCubeEdgeIndices(unsigned offset) {
     std::vector<unsigned> indices;
     for (unsigned n = 0; n < 8; ++n)
         for (unsigned bit : { 1u, 2u, 4u })
-            if (!(n & bit)) // edge to the neighbouring corner differing in one coordinate
+            if (!(n & bit)) // krawędź do sąsiedniego narożnika różniącego się jedną współrzędną
                 indices.insert(indices.end(), { offset + n, offset + (n | bit) });
     return indices;
 }

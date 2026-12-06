@@ -12,42 +12,42 @@ enum class CubeSimPreset {
 
 class CubePhysics {
 public:
-    // --- Cube Dimension & Density ---
-    float a = 1.0f; // length of the side of the cube (m)
-    float rho = 500.0f; // density (kg / m^3)
+    // --- Wymiary i gęstość sześcianu ---
+    float a = 1.0f; // długość boku sześcianu (m)
+    float rho = 500.0f; // gęstość (kg / m^3)
 
-    // Derived physical properties (updated automatically)
+    // Pochodne właściwości fizyczne (aktualizowane automatycznie)
     float mass = 500.0f; // M = rho * a^3 (kg)
-    glm::vec3 r_cm{ 0.0f, 0.8660254f, 0.0f }; // center of mass in body coordinates (0, a*sqrt(3)/2, 0)
-    glm::mat3 I{ 1.0f }; // 3x3 inertia tensor with respect to corner
-    glm::mat3 invI{ 1.0f }; // inverse inertia tensor
+    glm::vec3 r_cm{ 0.0f, 0.8660254f, 0.0f }; // środek masy we współrzędnych ciała (0, a*sqrt(3)/2, 0)
+    glm::mat3 I{ 1.0f }; // tensor bezwładności 3x3 względem narożnika
+    glm::mat3 invI{ 1.0f }; // odwrotny tensor bezwładności
 
-    // --- Gravity ---
+    // --- Grawitacja ---
     bool gravityEnabled = true;
     float gValue = 9.81f; // m/s^2
-    glm::vec3 gravityDir{ 0.0f, -1.0f, 0.0f }; // normalized gravity direction in world space
+    glm::vec3 gravityDir{ 0.0f, -1.0f, 0.0f }; // znormalizowany kierunek grawitacji w przestrzeni świata
 
-    // --- Initial Condition Settings (Krok 1.3) ---
-    float initThetaDeg = 30.0f;  // polar inclination of diagonal from vertical (degrees)
-    float initPhiDeg = 0.0f;    // azimuth angle of tilt in horizontal plane (degrees)
-    float initPsiDeg = 0.0f;    // rotation angle around diagonal (degrees)
-    float initOmegaDiag = 5.0f;  // angular velocity around diagonal (rad/s)
-    float initOmegaPerp = 0.0f;  // transverse angular velocity (rad/s, for nutation)
+    // --- Ustawienia warunków początkowych (Krok 1.3) ---
+    float initThetaDeg = 30.0f;  // biegunowe odchylenie przekątnej od pionu (stopnie)
+    float initPhiDeg = 0.0f;    // kąt azymutalny pochylenia w płaszczyźnie poziomej (stopnie)
+    float initPsiDeg = 0.0f;    // kąt obrotu wokół przekątnej (stopnie)
+    float initOmegaDiag = 5.0f;  // prędkość kątowa wokół przekątnej (rad/s)
+    float initOmegaPerp = 0.0f;  // poprzeczna prędkość kątowa (rad/s, dla nutacji)
 
-    // --- Simulation State ---
+    // --- Stan symulacji ---
     float t = 0.0f;
-    glm::quat Q{ 1.0f, 0.0f, 0.0f, 0.0f }; // orientation quaternion (body -> world)
-    glm::vec3 W{ 0.0f, 0.0f, 0.0f };      // angular velocity in body frame (rad/s)
+    glm::quat Q{ 1.0f, 0.0f, 0.0f, 0.0f }; // kwaternion orientacji (ciało -> świat)
+    glm::vec3 W{ 0.0f, 0.0f, 0.0f };      // prędkość kątowa w układzie ciała (rad/s)
 
-    // Simulation runtime controls
+    // Sterowanie przebiegiem symulacji
     bool isRunning = true;
     float simTimeSpeed = 1.0f;
-    float delta = 0.001f; // RK4 time step size (s)
+    float delta = 0.001f; // krok czasowy RK4 (s)
     int maxSubStepsPerFrame = 200;
 
-    // --- Trajectory of the free diagonal end (Krok 1.1 & 1.3) ---
-    int trajectoryLengthN = 1000; // max number of points to keep
-    std::vector<glm::vec3> trajectory; // world positions of tip
+    // --- Trajektoria wolnego końca przekątnej (Krok 1.1 i 1.3) ---
+    int trajectoryLengthN = 1000; // maksymalna liczba przechowywanych punktów
+    std::vector<glm::vec3> trajectory; // pozycje czubka w przestrzeni świata
 
 public:
     CubePhysics();
@@ -56,21 +56,21 @@ public:
     void step();
     void update(float realDt);
 
-    // Update side length and density, recalculating inertia tensor
+    // Aktualizacja długości boku i gęstości z ponownym obliczeniem tensora bezwładności
     void setSideLength(float newA);
     void setDimensions(float newA);
     void setDensity(float newRho);
     void updateInertiaTensor();
 
-    // Orientation and angular velocity configuration
+    // Konfiguracja orientacji i prędkości kątowej
     void setInitialConditions(float thetaDeg, float phiDeg, float omegaDiag, float psiDeg = 0.0f, float omegaPerp = 0.0f);
     void applyOrientationFromDiagonal(float thetaDeg, float phiDeg, float psiDeg = 0.0f);
     void applyAngularVelocityAroundDiagonal(float omegaDiag, float omegaPerp = 0.0f);
 
-    // Presets
+    // Ustawienia predefiniowane
     void loadPreset(CubeSimPreset preset);
 
-    // Queries
+    // Zapytania
     glm::vec3 getTipWorldPosition() const;
     glm::vec3 getDiagonalBody() const;
     glm::vec3 getDiagonalUnitBody() const;
