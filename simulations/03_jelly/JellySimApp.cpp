@@ -26,8 +26,10 @@ void JellySimApp::init() {
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
-    jellyData = JellyMeshGenerator::GetUnitCubeSurface(16);
-    objectData = JellyMeshGenerator::GetTorusInUnitCube(0.3f, 0.65f, 24, 48);
+    // Siatki spoczynkowe są wysyłane raz; deformację Béziera wykonuje vertex shader (bezierVertex.glsl + oświetlenie Phonga)
+    renderer->addShader(BEZIER_SHADER, "res/shaders/bezierVertex.glsl", "res/shaders/phongFragment.glsl", "", { "", "" }, false);
+    auto jellyData = JellyMeshGenerator::GetUnitCubeSurface(16);
+    auto objectData = JellyMeshGenerator::GetTorusInUnitCube(0.3f, 0.65f, 24, 48);
     jellyMesh = Mesh::createMesh(jellyData.vertices, jellyData.indices, { {3, GL_FLOAT}, {3, GL_FLOAT} });
     objectMesh = Mesh::createMesh(objectData.vertices, objectData.indices, { {3, GL_FLOAT}, {3, GL_FLOAT} });
     sphereMesh = MeshGenerator::GetSphereMesh();
@@ -73,8 +75,6 @@ void JellySimApp::update(float dt) {
 }
 
 void JellySimApp::updateMeshes() {
-    const auto& vis = jellyUI->visual;
-
     auto pts = JellyMeshGenerator::Flatten(physics.p.data(), physics.p.size());
     edgeSpringMesh->updateMesh(pts, edgeSpringIdx);
     diagSpringMesh->updateMesh(pts, diagSpringIdx);
@@ -86,12 +86,6 @@ void JellySimApp::updateMeshes() {
         frameVerts[8 + n] = physics.p[JellyPhysics::cornerIndex(n)];
     }
     frameMesh->updateMesh(JellyMeshGenerator::Flatten(frameVerts.data(), frameVerts.size()), frameIdx);
-
-    // Deformacja Béziera jest wykonywana na CPU, tylko dla widocznych powierzchni
-    if (vis.showJelly)
-        jellyMesh->updateMesh(JellyMeshGenerator::Deform(physics.p, jellyData.vertices), jellyData.indices);
-    if (vis.showObject)
-        objectMesh->updateMesh(JellyMeshGenerator::Deform(physics.p, objectData.vertices), objectData.indices);
 }
 
 void JellySimApp::processInput() {
@@ -121,6 +115,11 @@ void JellySimApp::renderScene() {
     const glm::mat4 I(1.0f);
 
     renderer->setLighting(vis.lightPos, camera.getPosition());
+    renderer->setLighting(vis.lightPos, camera.getPosition(), BEZIER_SHADER);
+
+    // Punkty kontrolne bryły Béziera dla vertex shadera
+    if (auto bezier = renderer->getShaderManager().get(BEZIER_SHADER))
+        bezier->setUniformVec3fv("controlPoints", physics.p.data(), JellyPhysics::COUNT);
 
     if (vis.showBox) {
         // Przezroczyste pudełko: cieniowane są tylko dalsze ściany. Ujemna skala odbija kostkę jednostkową na pudełko,
@@ -143,9 +142,9 @@ void JellySimApp::renderScene() {
             renderer->drawMeshPhong(sphereMesh, glm::translate(I, p) * glm::scale(I, glm::vec3(vis.pointRadius)), vis.pointColor);
 
     if (vis.showObject)
-        renderer->drawMeshPhong(objectMesh, I, vis.objectColor);
+        renderer->drawMeshPhong(objectMesh, I, vis.objectColor, BEZIER_SHADER);
 
     // Rysowane na końcu - półprzezroczyste
     if (vis.showJelly)
-        renderer->drawMeshPhong(jellyMesh, I, vis.jellyColor);
+        renderer->drawMeshPhong(jellyMesh, I, vis.jellyColor, BEZIER_SHADER);
 }

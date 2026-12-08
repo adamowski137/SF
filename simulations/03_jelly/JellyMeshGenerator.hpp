@@ -1,7 +1,5 @@
 #pragma once
-#include "JellyPhysics.hpp"
 #include <glm/glm.hpp>
-#include <array>
 #include <vector>
 
 class JellyMeshGenerator {
@@ -18,8 +16,8 @@ public:
     // Torus (złożona siatka trójkątów) wpisany w C = [0,1]^3
     static MeshData GetTorusInUnitCube(float r, float R, int div_r, int div_R);
 
-    // Odwzorowuje wierzchołki spoczynkowe z C przez bryłę Béziera F(u,v,w) = sum P_ijk B_i(u) B_j(v) B_k(w)
-    static std::vector<float> Deform(const std::array<glm::vec3, JellyPhysics::COUNT>& P, const std::vector<float>& rest);
+    // Deformacja bryłą Béziera F(u,v,w) = sum P_ijk B_i(u) B_j(v) B_k(w) odbywa się na GPU (res/shaders/bezierVertex.glsl):
+    // powyższe siatki spoczynkowe są wysyłane raz, a punkty kontrolne P_ijk co klatkę jako uniform
 
     // Indeksy linii 12 krawędzi sześcianu, którego narożniki n = 0..7 są zapisane pod offset + n (bity = x, y, z)
     static std::vector<unsigned> GetCubeEdgeIndices(unsigned offset = 0);

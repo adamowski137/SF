@@ -18,6 +18,7 @@ public:
 	void setUniformVec4f(const std::string& name, const glm::vec4& v);
 	void setUniformVec3f(const std::string& name, const glm::vec3& v);
 	void setUniformVec3f(const std::string& name, const glm::vec4& v);
+	void setUniformVec3fv(const std::string& name, const glm::vec3* v, int count);
 	void setUniformVec2f(const std::string& name, const glm::vec2& v);
 	void setUniformVec2f(const std::string& name, const glm::vec4& v);
 	void setUniformVec2i(const std::string& name, int x, int y);

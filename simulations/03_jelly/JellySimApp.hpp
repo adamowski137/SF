@@ -13,8 +13,8 @@ private:
     JellyPhysics physics;
     JellySimUI* jellyUI = nullptr; // nieposiadający wskaźnik na App::ui
 
-    // Geometria spoczynkowa w C = [0,1]^3, deformowana w każdej klatce
-    JellyMeshGenerator::MeshData jellyData, objectData;
+    // Geometria spoczynkowa w C = [0,1]^3 (statyczna), deformowana w vertex shaderze Béziera
+    static constexpr const char* BEZIER_SHADER = "bezier";
 
     // Siatki
     std::shared_ptr<Mesh> jellyMesh, objectMesh, sphereMesh;

@@ -41,6 +41,12 @@ void Shader::setUniformVec3f(const std::string& name, const glm::vec4& v)
 	Call(glUniform3f(GetUniformLocation(name), v.x, v.y, v.z));
 }
 
+void Shader::setUniformVec3fv(const std::string& name, const glm::vec3* v, int count)
+{
+	bind();
+	Call(glUniform3fv(GetUniformLocation(name), count, glm::value_ptr(*v)));
+}
+
 void Shader::setUniformVec2f(const std::string& name, const glm::vec2& v)
 {
 	bind();

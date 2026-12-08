@@ -36,18 +36,18 @@ void Renderer::setupCommonUniforms(Camera& camera, Window& window)
 	}
 }
 
-void Renderer::setLighting(const glm::vec3& lightPos, const glm::vec3& cameraPos)
+void Renderer::setLighting(const glm::vec3& lightPos, const glm::vec3& cameraPos, const std::string& shaderName)
 {
-	auto phong = shaderManager.get("phong");
+	auto phong = shaderManager.get(shaderName);
 	if (phong) {
 		phong->setUniformVec3f("lightPos", lightPos);
 		phong->setUniformVec3f("cameraPos", cameraPos);
 	}
 }
 
-void Renderer::setLighting(const glm::vec4& lightPos, const glm::vec4& cameraPos)
+void Renderer::setLighting(const glm::vec4& lightPos, const glm::vec4& cameraPos, const std::string& shaderName)
 {
-	auto phong = shaderManager.get("phong");
+	auto phong = shaderManager.get(shaderName);
 	if (phong) {
 		phong->setUniformVec3f("lightPos", lightPos);
 		phong->setUniformVec3f("cameraPos", cameraPos);
@@ -77,11 +77,13 @@ void Renderer::drawLines(const std::shared_ptr<Mesh>& mesh_, const glm::mat4& mo
 	Call(glDrawElements(GL_LINES, mesh_->getIndiciesCount(), GL_UNSIGNED_INT, nullptr));
 }
 
-void Renderer::drawMeshPhong(const std::shared_ptr<Mesh>& mesh_, const glm::mat4& modelMatrix, const glm::vec4& color)
+void Renderer::drawMeshPhong(const std::shared_ptr<Mesh>& mesh_, const glm::mat4& modelMatrix, const glm::vec4& color, const std::string& shaderName)
 {
-	shaderManager.get("phong")->bind();
-	shaderManager.get("phong")->setUniformMat4fv("model", modelMatrix);
-	shaderManager.get("phong")->setUniformVec4f("color", color);
+	auto shader = shaderManager.get(shaderName);
+	if (!shader || !mesh_) return;
+	shader->bind();
+	shader->setUniformMat4fv("model", modelMatrix);
+	shader->setUniformVec4f("color", color);
 	mesh_->bind();
 	Call(glDrawElements(GL_TRIANGLES, mesh_->getIndiciesCount(), GL_UNSIGNED_INT, nullptr));
 }
