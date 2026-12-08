@@ -122,13 +122,16 @@ void JellySimUI::renderPhysicsParametersTab() {
     ImGui::TextColored(ImVec4(0.4f, 0.85f, 1.0f, 1.0f), "RAMKA STERUJACA");
     ImGui::DragFloat3("Pozycja ramki", &physics.framePos.x, 0.01f);
 
-    glm::vec3 euler = glm::degrees(glm::eulerAngles(physics.frameRot));
-    if (ImGui::DragFloat3("Obrot ramki [deg]", &euler.x, 0.5f)) {
-        physics.frameRot = glm::quat(glm::radians(euler));
-    }
+    // Katy trzymamy w UI i konwertujemy tylko euler -> quat, wiec kazda os ma pelny zakres.
+    // Z kwaternionu odczytujemy je tylko, gdy zmienil sie poza UI (mysz, reset).
+    if (physics.frameRot != frameRotSynced)
+        frameEulerDeg = glm::degrees(glm::eulerAngles(physics.frameRot));
+    if (ImGui::DragFloat3("Obrot ramki [deg]", &frameEulerDeg.x, 0.5f))
+        physics.frameRot = glm::quat(glm::radians(frameEulerDeg)); // R = Rz * Ry * Rx
 
     if (ImGui::Button("Wyzeruj ramke")) {
         physics.framePos = glm::vec3(0.0f);
         physics.frameRot = glm::quat(1.0f, 0.0f, 0.0f, 0.0f);
     }
+    frameRotSynced = physics.frameRot;
 }

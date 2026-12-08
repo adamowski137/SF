@@ -2,6 +2,7 @@
 #include "core/UI.hpp"
 #include "JellyPhysics.hpp"
 #include <glm/glm.hpp>
+#include <glm/gtc/quaternion.hpp>
 
 struct JellyVisualSettings {
     bool showPoints = true;
@@ -40,4 +41,7 @@ private:
     void renderSimulationControls();
     void renderVisualizationTab();
     void renderPhysicsParametersTab();
+
+    glm::vec3 frameEulerDeg{ 0.0f };                    // katy ramki pokazywane w UI
+    glm::quat frameRotSynced{ 1.0f, 0.0f, 0.0f, 0.0f }; // frameRot z ostatniej klatki UI
 };
