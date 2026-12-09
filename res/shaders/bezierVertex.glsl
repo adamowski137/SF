@@ -48,7 +48,18 @@ void main()
 
     // normalna = macierz dopełnień jakobianu razy normalna spoczynkowa:
     // (Fv x Fw) * n.x + (Fw x Fu) * n.y + (Fu x Fv) * n.z
-    vec3 N = cross(Fv, Fw) * aNormal.x + cross(Fw, Fu) * aNormal.y + cross(Fu, Fv) * aNormal.z;
+
+    // wyobrazajac sobie nieskonczenie mala kostke wycieta z modelu przed deformacją,
+    // rozpieta na punktach (u,v,w), (u+du,v,w)...
+    // krawedzie tej kostki pokrywaja sie z osiami XYZ
+    
+    // po deformacji bedzie rozpieta na punktach F(u,v,w), F(u+du,v,w)...
+    // krawedzie tej kostki beda pokrywaly sie z Fu, Fv, Fw
+    // czyli Fu, Fv, Fw buduja macierz przekształcenia F
+
+    // dla wektora t i normalnej n chcemy zachowac ortogonalnosc po przeksztalceniu liniowym
+    // wiec szukamy macierzy G takiej, że (Gn)^T * Mt = 0
+    // z tego wynika, że G = (M^-1)^T
 
     FragPos = vec3(model * vec4(F, 1.0));
     Normal = mat3(transpose(inverse(model))) * N;
