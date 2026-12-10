@@ -62,7 +62,7 @@ void main()
     // z tego wynika, że G = (M^-1)^T
 
     FragPos = vec3(model * vec4(F, 1.0));
-    Normal = mat3(transpose(inverse(model))) * N;
+    Normal = mat3(transpose(inverse(model))) * aNormal;
 
     gl_Position = projection * view * vec4(FragPos, 1.0);
 }
