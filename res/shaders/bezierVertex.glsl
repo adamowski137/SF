@@ -38,12 +38,12 @@ void main()
             for (int k = 0; k < 4; ++k) {
                 vec3 p = controlPoints[(i * 4 + j) * 4 + k];
                 G  += p * Bw[k];
-                Gw += p * dBw[k];
+        //        Gw += p * dBw[k];
             }
             F  += G  * (Bu[i]  * Bv[j]);
-            Fu += G  * (dBu[i] * Bv[j]);
-            Fv += G  * (Bu[i]  * dBv[j]);
-            Fw += Gw * (Bu[i]  * Bv[j]);
+        //    Fu += G  * (dBu[i] * Bv[j]);
+        //    Fv += G  * (Bu[i]  * dBv[j]);
+        //    Fw += Gw * (Bu[i]  * Bv[j]);
         }
 
     // normalna = macierz dopełnień jakobianu razy normalna spoczynkowa:

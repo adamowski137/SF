@@ -57,6 +57,18 @@ void JellyPhysics::buildSprings()
     const float edgeL0 = spacing;
     const float diagL0 = spacing * std::sqrt(2.0f);
 
+    const std::array<glm::ivec3, 9> neighborOffsets = {
+        glm::ivec3(1, 0, 0),
+        glm::ivec3(0, 1, 0),
+        glm::ivec3(0, 0, 1),
+        glm::ivec3(1, 1, 0),
+        glm::ivec3(1, -1, 0),
+        glm::ivec3(1, 0, 1),
+        glm::ivec3(1, 0, -1),
+        glm::ivec3(0, 1, 1),
+        glm::ivec3(0, 1, -1)
+    };
+
     std::vector<JellyPhysics::Spring> diagonals;
 
     // dla każdego punktu
@@ -66,46 +78,25 @@ void JellyPhysics::buildSprings()
         {
             for (int k = 0; k < N; ++k)
             {
-                // Pętla po wszystkich przesunięciach sąsiadów
-                for (int di = -1; di <= 1; ++di)
+                for (const auto& offset : neighborOffsets)
                 {
-                    for (int dj = -1; dj <= 1; ++dj)
+                    const int ni = i + offset.x;
+                    const int nj = j + offset.y;
+                    const int nk = k + offset.z;
+
+                    if (ni < 0 || ni >= N || nj < 0 || nj >= N || nk < 0 || nk >= N)
+                        continue;
+
+                    const int p1 = idx(i, j, k);
+                    const int p2 = idx(ni, nj, nk);
+                    const int nonZero = (offset.x != 0) + (offset.y != 0) + (offset.z != 0);
+                    if (nonZero == 1)
                     {
-                        for (int dk = -1; dk <= 1; ++dk)
-                        {
-                            int nonZero = (di != 0) + (dj != 0) + (dk != 0);
-
-                            // pomiń samego siebie i najdłuższą przekątną
-                            if (nonZero == 0 || nonZero == 3)
-                            {
-                                continue;
-                            }
-
-                            // Każdą parę bierzemy tylko raz
-                            if (di < 0 || (di == 0 && (dj < 0 || (dj == 0 && dk < 0))))
-                                continue;
-
-                            // Współrzędne sąsiada
-                            const int ni = i + di;
-                            const int nj = j + dj;
-                            const int nk = k + dk;
-
-                            // Pomiń sąsiadów spoza siatki (ni >= 0 jest zagwarantowane, bo di >= 0)
-                            if (ni >= N || nj < 0 || nj >= N || nk < 0 || nk >= N)
-                                continue;
-
-                            // Utwórz sprężynę w odpowiedniej liście
-                            const int p1 = idx(i, j, k);
-                            const int p2 = idx(ni, nj, nk);
-                            if (nonZero == 1)
-                            {
-                                springs.push_back({p1, p2, edgeL0});
-                            }
-                            else
-                            {
-                                diagonals.push_back({p1, p2, diagL0});
-                            }
-                        }
+                        springs.push_back({p1, p2, edgeL0});
+                    }
+                    else
+                    {
+                        diagonals.push_back({p1, p2, diagL0});
                     }
                 }
             }
